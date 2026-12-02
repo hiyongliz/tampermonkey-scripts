@@ -29,6 +29,7 @@
 
     const BTN_CLASS = 'x-vdl__btn';
     const MENU_CLASS = 'x-vdl__menu';
+    const SVG_NS = 'http://www.w3.org/2000/svg';
 
     // ---- 直链解析（纯函数） ----
 
@@ -205,13 +206,14 @@
     function injectStyles() {
         const css = `
 .${BTN_CLASS} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: none;
     border: none;
-    color: rgb(113, 118, 123);
+    color: #999;
     cursor: pointer;
-    font-size: 15px;
-    line-height: 1;
-    padding: 4px 8px;
+    padding: 6px;
     margin-left: 4px;
     border-radius: 999px;
 }
@@ -328,6 +330,27 @@
         return !!article.querySelector('[data-testid="videoPlayer"], [data-testid="videoComponent"], video');
     }
 
+    // 线性下载图标，stroke 用 currentColor 跟随按钮的灰/蓝状态
+    function createDownloadIcon() {
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '20');
+        svg.setAttribute('height', '20');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.8');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+
+        for (const d of ['M12 3v12', 'm7 10 5 5 5-5', 'M5 21h14']) {
+            const path = document.createElementNS(SVG_NS, 'path');
+            path.setAttribute('d', d);
+            svg.appendChild(path);
+        }
+        return svg;
+    }
+
     function injectButton(article) {
         if (article.querySelector('.' + BTN_CLASS)) return;
         if (!hasVideo(article)) return;
@@ -342,7 +365,7 @@
         btn.type = 'button';
         btn.className = BTN_CLASS;
         btn.title = '下载视频';
-        btn.textContent = '⬇';
+        btn.appendChild(createDownloadIcon());
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             // 不阻止冒泡的话会触发 X 的「打开推文详情」
